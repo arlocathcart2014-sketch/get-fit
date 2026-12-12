@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7f9fc">
+<title>Get Fit</title>
+<style>
+:root{--ink:#172033;--muted:#6d778a;--line:#e8edf4;--blue:#3978f6;--blue2:#eaf1ff;--green:#1c9b70;--bg:#f7f9fc;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:17px max(18px,calc((100% - 1050px)/2));display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:850;letter-spacing:-.6px}.logo{width:36px;height:36px;border-radius:12px;background:var(--blue);color:white;display:grid;place-items:center}
+header small{color:var(--muted)}main{max-width:1050px;margin:24px auto;padding:0 16px 50px}
+.hero{background:linear-gradient(120deg,#eaf1ff,#f5f8ff 65%,#e9f8f2);border:1px solid #e1eaff;border-radius:22px;padding:25px;margin-bottom:20px}
+.hero h1{font-size:clamp(25px,5vw,34px);margin:0 0 7px;letter-spacing:-1px}.hero p{margin:0;color:#5f6c82}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 4px 16px #24324b08;min-width:0}
+.card h2{font-size:18px;margin:0 0 14px;letter-spacing:-.3px}.sub{color:var(--muted);font-size:13px;margin-top:-8px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:12px}
+button,input,select,textarea{font:inherit}button{border:0;border-radius:11px;padding:10px 14px;background:var(--blue);color:white;font-weight:700;cursor:pointer}button.secondary{background:var(--blue2);color:#2459bd}button.ghost{background:#f1f4f8;color:#425069}button.danger{background:#fff0f0;color:#b33a3a}button:active{transform:scale(.98)}
+input,select,textarea{width:100%;border:1px solid #dfe5ee;border-radius:10px;padding:11px 12px;background:white;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #3978f61a}
+.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:12px;color:var(--muted);font-weight:700}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}.tab{background:#fff;color:#647086;border:1px solid var(--line)}.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.meal{padding:12px 0;border-bottom:1px solid var(--line)}.meal:last-child{border:0}.meal-title{font-weight:750}.foodline{display:flex;justify-content:space-between;gap:8px;align-items:center}.foodline span{font-size:14px}.foodline button{padding:5px 9px;font-size:12px}
+.progress{height:9px;background:#edf1f6;border-radius:99px;overflow:hidden}.progress>div{height:100%;background:var(--green);border-radius:99px;width:0}
+.stat{background:#f7f9fc;border-radius:13px;padding:12px;flex:1}.stat strong{font-size:22px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.checkrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.checkrow:last-child{border:0}.checkrow input{width:18px;height:18px;accent-color:var(--blue)}
+.timer{font-size:42px;font-weight:850;letter-spacing:-1.5px;text-align:center;padding:8px}
+.waterglass{font-size:22px}.water-controls{display:flex;align-items:center;gap:8px}.water-controls button{min-width:42px}
+.pill{font-size:11px;font-weight:750;color:#26765d;background:#e8f7f0;border-radius:99px;padding:5px 8px}
+.empty{color:var(--muted);font-size:13px;padding:9px 0}
+.notice{font-size:12px;line-height:1.5;color:#68758a;background:#f6f8fb;border-radius:12px;padding:11px;margin-top:12px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}header{padding:13px 16px}main{margin-top:16px}.hero{padding:20px}}
+
+#movementGate{position:fixed;inset:0;background:#172033eF;z-index:20;display:none;align-items:center;justify-content:center;padding:18px}
+#movementGate .gate-card{background:white;color:#172033;border-radius:22px;padding:25px;max-width:390px;width:100%;text-align:center;box-shadow:0 20px 60px #0004}
+#movementGate .gate-time{font-size:46px;font-weight:850;margin:12px}
+#movementGate p{color:#68758a;line-height:1.5}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+<header><div class="brand"><div class="logo">✓</div>Get Fit</div><small id="today"></small></header>
+<div id="movementGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+<div class="gate-card"><div style="font-size:34px">🌿</div><h2 id="gateTitle">Time for a movement break</h2>
+<p>Choose a gentle activity, such as walking around or stretching. Stop if uncomfortable. You can also skip this break.</p>
+<div class="gate-time" id="breakDisplay">00:30</div>
+<button id="breakStart">Start 30-second break</button>
+<button class="ghost" id="breakSkip" style="margin-left:6px">Skip break</button>
+<p class="small">This pause only covers the Get Fit website. It does not lock other apps on your device.</p>
+</div></div>
+<main>
+<section class="hero"><h1>Small steps. Strong habits. 🌱</h1><p>Your daily routine, movement breaks and food diary, all in one place.</p></section>
+<div class="tabs">
+<button class="tab active" data-tab="home">Overview</button>
+<button class="tab" data-tab="food">Food diary</button>
+<button class="tab" data-tab="routine">Routine</button>
+<button class="tab" data-tab="timer">Focus timer</button>
+</div>
+<section id="home" class="page">
+<div class="grid">
+<div class="card"><h2>Today's progress</h2><div class="row" style="gap:9px;margin-bottom:14px"><div class="stat"><strong id="doneCount">0</strong><span>tasks done</span></div><div class="stat"><strong id="mealCount">0/4</strong><span>meal slots logged</span></div></div><div class="progress"><div id="dayProgress"></div></div><p class="small muted" id="progressText">Every little step counts.</p></div>
+<div class="card"><h2>Water check 💧</h2><p class="sub">Keep a simple note of your drinks today.</p><div class="row between"><div><strong id="waterCount" style="font-size:30px">0</strong><span class="muted"> glasses</span></div><div class="water-controls"><button class="secondary" id="waterMinus">−</button><button id="waterPlus">+ Add glass</button></div></div><p class="small muted">A glass is just a convenient tracking unit. Drink to thirst and follow any guidance from your caregiver or health professional.</p></div>
+<div class="card"><h2>Today's food 🍎</h2><p class="sub">A quick look at what you've logged.</p><div id="homeMeals"></div><button class="secondary" onclick="showTab('food')">Open food diary</button></div>
+<div class="card"><h2>Quick movement ⚽</h2><p class="sub">Choose a comfortable way to get moving.</p><div class="checkrow"><span>🚶</span><div style="flex:1">Walk around for a few minutes</div></div><div class="checkrow"><span>🧘</span><div style="flex:1">Gentle standing stretches</div></div><div class="checkrow"><span>⚽</span><div style="flex:1">Easy football touches</div></div><p class="small muted">Take breaks whenever you need them. Rest is part of a healthy routine.</p></div>
+</div>
+</section>
+<section id="food" class="page" hidden>
+<div class="grid">
+<div class="card"><h2>Food diary 🍽️</h2><p class="sub">Record meals and snacks. This is about noticing habits, not judging food.</p>
+<form id="foodForm">
+<div class="field"><label for="mealType">MEAL OR SNACK</label><select id="mealType"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Drink</option></select></div>
+<div class="field"><label for="foodName">WHAT DID YOU HAVE?</label><input id="foodName" maxlength="100" placeholder="e.g. toast and eggs" required></div>
+<div class="field"><label for="foodNote">OPTIONAL NOTE</label><textarea id="foodNote" rows="2" maxlength="180" placeholder="Anything you want to remember?"></textarea></div>
+<button type="submit">＋ Add to diary</button>
+</form>
+<div class="notice">You don't need to count calories, weigh food or label foods as “good” or “bad”. A varied mix of foods can help support everyday energy and growth.</div>
+</div>
+<div class="card"><h2>Today's entries</h2><p class="sub" id="foodDate"></p><div id="foodEntries"></div><button class="ghost" id="clearFood">Clear today's entries</button></div>
+<div class="card"><h2>Food variety 🌈</h2><p class="sub">Tick the kinds of food you've had today. No score, no pressure.</p><div id="varietyList"></div></div>
+<div class="card"><h2>Weekly look-back 📅</h2><p class="sub">A simple record of days you've added food notes.</p><div id="weekSummary"></div></div>
+</div>
+</section>
+<section id="routine" class="page" hidden>
+<div class="grid">
+<div class="card"><h2>Daily routine</h2><p class="sub">Edit these starter tasks to match your day.</p><div id="routineList"></div>
+<form id="taskForm" class="row" style="margin-top:12px"><input id="taskName" placeholder="Add a task..." maxlength="70" required><button type="submit">Add</button></form>
+</div>
+<div class="card"><h2>Achievements ⭐</h2><p class="sub">Celebrate consistency, not perfection.</p><div id="achievements"></div></div>
+</div>
+</section>
+<section id="timer" class="page" hidden>
+<div class="grid">
+<div class="card"><h2>Focus timer ⏱️</h2><p class="sub">Set aside time for one activity, then take a break.</p>
+<div class="field"><label for="minutes">FOCUS TIME</label><select id="minutes"><option value="10">10 minutes</option><option value="20" selected>20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option></select></div>
+<div class="timer" id="timerDisplay">20:00</div><div class="row" style="justify-content:center"><button id="startTimer">Start</button><button class="ghost" id="pauseTimer">Pause</button><button class="ghost" id="resetTimer">Reset</button></div>
+<div class="notice">This timer runs while this page is open. It does not block Roblox, YouTube or other apps outside Get Fit.</div>
+</div>
+<div class="card"><h2>Break idea 🌿</h2><p>When your focus session ends, choose a comfortable reset:</p><div class="checkrow">🚶 Take a short walk</div><div class="checkrow">💧 Get a drink of water</div><div class="checkrow">🧘 Stretch gently</div><div class="checkrow">👀 Rest your eyes</div></div>
+</div>
+</section>
+<p class="small muted" style="text-align:center;margin-top:24px">Your entries are saved on this device in this browser. Get Fit is a habit tracker, not medical advice.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const todayKey=()=>new Date().toLocaleDateString('en-CA');
+const key='getfit_v2';
+let data={};
+try{data=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){data={}}
+function save(){localStorage.setItem(key,JSON.stringify(data))}
+function day(){const k=todayKey();if(!data[k])data[k]={food:[],tasks:[],water:0,variety:[]};return data[k]}
+const mealTypes=['Breakfast','Lunch','Dinner','Snack'];
+$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+$('foodDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+function showTab(name){document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!==name);document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+window.showTab=showTab;
+$('foodForm').addEventListener('submit',e=>{e.preventDefault();day().food.push({type:$('mealType').value,name:$('foodName').value.trim(),note:$('foodNote').value.trim(),time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});save();$('foodName').value='';$('foodNote').value='';render();});
+$('clearFood').addEventListener('click',()=>{if(confirm("Clear today's food diary entries?")){day().food=[];save();render();}});
+$('waterPlus').onclick=()=>{day().water=Math.min(30,(day().water||0)+1);save();render()};
+$('waterMinus').onclick=()=>{day().water=Math.max(0,(day().water||0)-1);save();render()};
+const varieties=['Fruit','Vegetables','Grains or starchy foods','Protein foods','Dairy or alternatives'];
+function renderFood(){
+ const d=day();const groups=['Breakfast','Lunch','Dinner','Snack','Drink'];
+ $('foodEntries').innerHTML=d.food.length?groups.map(g=>{let a=d.food.map((x,i)=>({...x,i})).filter(x=>x.type===g);return a.length?`<div class="meal"><div class="meal-title">${g}</div>${a.map(x=>`<div class="foodline"><span>${esc(x.name)} <span class="muted small">${x.time}</span></span><button class="danger" onclick="removeFood(${x.i})">Remove</button></div>${x.note?`<div class="small muted">${esc(x.note)}</div>`:''}`).join('')}</div>`:''}).join(''):'<div class="empty">Nothing logged yet. Add your first meal above.</div>';
+ $('homeMeals').innerHTML=groups.map(g=>{let a=d.food.filter(x=>x.type===g);return a.length?`<div class="foodline"><span>${g}</span><span class="muted">${a.length} logged</span></div>`:''}).join('')||'<div class="empty">Your food diary is waiting for its first entry.</div>';
+ $('mealCount').textContent=mealTypes.filter(g=>d.food.some(x=>x.type===g)).length+'/4';
+ $('varietyList').innerHTML=varieties.map(v=>`<label class="checkrow"><input type="checkbox" ${d.variety.includes(v)?'checked':''} onchange="toggleVariety('${v}',this.checked)"><span>${v}</span></label>`).join('');
+ const last7=Array.from({length:7},(_,i)=>{let dt=new Date();dt.setDate(dt.getDate()-i);return dt.toLocaleDateString('en-CA')}).reverse();
+ $('weekSummary').innerHTML=last7.map(k=>{let n=(data[k]?.food||[]).length;let label=new Date(k+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'});return `<div class="foodline" style="padding:7px 0"><span>${label}</span><span class="muted">${n?`${n} entr${n===1?'y':'ies'}`:'No entries'}</span></div>`}).join('');
+}
+window.removeFood=i=>{day().food.splice(i,1);save();render()};
+window.toggleVariety=(v,on)=>{let a=day().variety;a=a.filter(x=>x!==v);if(on)a.push(v);day().variety=a;save();render()};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const defaults=['Wake up and get ready','Football or outdoor activity','Schoolwork or reading','Tidy up','Relax and get ready for bed'];
+function renderRoutine(){let d=day();if(!d.tasks.length)d.tasks=defaults.map(t=>({name:t,done:false}));$('routineList').innerHTML=d.tasks.map((t,i)=>`<label class="checkrow"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i},this.checked)"><span style="flex:1;${t.done?'text-decoration:line-through;color:#8a94a5':''}">${esc(t.name)}</span><button type="button" class="danger" onclick="deleteTask(${i})">×</button></label>`).join('');}
+window.toggleTask=(i,on)=>{day().tasks[i].done=on;save();render()};
+window.deleteTask=i=>{day().tasks.splice(i,1);save();render()};
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();let v=$('taskName').value.trim();if(v){day().tasks.push({name:v,done:false});$('taskName').value='';save();render()}});
+function render(){renderFood();renderRoutine();const d=day();$('waterCount').textContent=d.water||0;let done=d.tasks.filter(t=>t.done).length,total=d.tasks.length;$('doneCount').textContent=done;$('dayProgress').style.width=(total?done/total*100:0)+'%';$('progressText').textContent=total?`${done} of ${total} routine tasks completed.`:'Add a task to get started.';$('achievements').innerHTML=`<div class="checkrow">${done>0?'🏅':'☆'} Complete your first routine task</div><div class="checkrow">${d.food.length>0?'🍎':'☆'} Add a food diary entry</div><div class="checkrow">${(d.water||0)>=1?'💧':'☆'} Log a drink</div>`;}
+render();
+let total=20*60,remaining=total,interval=null;
+function displayTimer(){ $('timerDisplay').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');}
+$('minutes').onchange=()=>{if(!interval){total=Number($('minutes').value)*60;remaining=total;displayTimer()}};
+$('startTimer').onclick=()=>{if(interval)return;interval=setInterval(()=>{remaining=Math.max(0,remaining-1);displayTimer();if(!remaining){clearInterval(interval);interval=null;showMovementGate()}},1000)};
+$('pauseTimer').onclick=()=>{clearInterval(interval);interval=null};
+$('resetTimer').onclick=()=>{clearInterval(interval);interval=null;total=Number($('minutes').value)*60;remaining=total;displayTimer()};
+
+displayTimer();
+let breakInterval=null, breakLeft=30;
+function showMovementGate(){breakLeft=30;$('breakDisplay').textContent='00:30';$('movementGate').style.display='flex';$('breakStart').disabled=false;$('breakStart').textContent='Start 30-second break';}
+function closeMovementGate(){clearInterval(breakInterval);breakInterval=null;$('movementGate').style.display='none';}
+$('breakStart').onclick=()=>{if(breakInterval)return;$('breakStart').disabled=true;breakInterval=setInterval(()=>{breakLeft--; $('breakDisplay').textContent='00:'+String(Math.max(0,breakLeft)).padStart(2,'0');if(breakLeft<=0){closeMovementGate();$('breakStart').disabled=false;}},1000);};
+$('breakSkip').onclick=()=>{closeMovementGate();$('breakStart').disabled=false;};
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
